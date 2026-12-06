@@ -27,6 +27,7 @@ id = "banjo-recomp"
 desktop_id = "gaming-banjo-recomp"
 name = "Banjo-Kazooie · Recompiled"
 category = "recomp"
+recomp = true
 github = "BanjoRecomp/BanjoRecomp"
 sgdb_query = "Banjo-Kazooie"
 
@@ -35,6 +36,7 @@ id = "cannonball"
 desktop_id = "gaming-cannonball"
 name = "CannonBall - OutRun"
 category = "decomp"
+recomp = true
 github = "Endprodukt/cannonball-dx"
 sgdb_query = "OutRun"
 
@@ -50,6 +52,7 @@ id = "dk64-recomp"
 desktop_id = "gaming-dk64-recomp"
 name = "Donkey Kong 64 · Recompiled"
 category = "recomp"
+recomp = true
 github = "Rainchus/Donkey-Kong-64-Recompiled"
 sgdb_query = "Donkey Kong 64"
 
@@ -58,6 +61,7 @@ id = "dkc1-recomp"
 desktop_id = "gaming-dkc1-recomp"
 name = "Donkey Kong Country · Recomp"
 category = "recomp"
+recomp = true
 github = "elliotttate/DKC1Recomp"
 sgdb_query = "Donkey Kong Country"
 
@@ -66,6 +70,7 @@ id = "dkc2-recomp"
 desktop_id = "gaming-dkc2-recomp"
 name = "Donkey Kong Country 2 · Recomp"
 category = "recomp"
+recomp = true
 github = "elliotttate/DKC2Recomp"
 sgdb_query = "Donkey Kong Country 2"
 
@@ -74,6 +79,7 @@ id = "dkc3-recomp"
 desktop_id = "gaming-dkc3-recomp"
 name = "Donkey Kong Country 3 · Recomp"
 category = "recomp"
+recomp = true
 github = "elliotttate/DKC3Recomp"
 sgdb_query = "Donkey Kong Country 3"
 
@@ -171,6 +177,7 @@ id = "goldeneye"
 desktop_id = "gaming-goldeneye"
 name = "GoldenEye 007 · Recompiled"
 category = "recomp"
+recomp = true
 github = "cblock85/GoldenEye64Recomp"
 sgdb_query = "GoldenEye 007"
 
@@ -193,6 +200,7 @@ id = "mph-recomp"
 desktop_id = "gaming-mph-recomp"
 name = "Metroid Prime Hunters Recomp"
 category = "recomp"
+recomp = true
 github = "mstan/MetroidPrimeHuntersRecomp"
 sgdb_query = "Metroid Prime Hunters"
 
@@ -215,6 +223,7 @@ id = "perfect-dark"
 desktop_id = "gaming-perfect-dark"
 name = "Perfect Dark · PC port"
 category = "recomp"
+recomp = true
 github = "DabDavis/perfect-dark-dabs-mod"
 sgdb_query = "Perfect Dark"
 
@@ -284,6 +293,7 @@ id = "sonic2-2013"
 desktop_id = "gaming-sonic2-2013"
 name = "Sonic 2 (2013) + Sonic 2 Mania"
 category = "decomp"
+recomp = true
 github = "RSDKModding/RSDKv4-Decompilation"
 sgdb_query = "Sonic the Hedgehog 2"
 
@@ -344,6 +354,7 @@ id = "triaevum"
 desktop_id = "gaming-triaevum"
 name = "TriAevum - Ocarina of Time 3D"
 category = "recomp"
+recomp = true
 github = "coccofresco/TriAevum"
 sgdb_query = "The Legend of Zelda: Ocarina of Time 3D"
 
@@ -352,6 +363,7 @@ id = "unleashed-recomp"
 desktop_id = "gaming-unleashed-recomp"
 name = "Unleashed Recompiled"
 category = "recomp"
+recomp = true
 github = "hedge-dev/UnleashedRecomp"
 sgdb_query = "Sonic Unleashed"
 
@@ -360,6 +372,7 @@ id = "waverace-recomp"
 desktop_id = "gaming-waverace-recomp"
 name = "Wave Race 64 · Recompiled"
 category = "recomp"
+recomp = true
 github = "elliotttate/wave-race-64-recomp"
 sgdb_query = "Wave Race 64"
 
@@ -368,6 +381,7 @@ id = "wipeout-pe"
 desktop_id = "gaming-wipeout-pe"
 name = "WipEout Phantom Edition"
 category = "decomp"
+recomp = true
 github = "wipeout-phantom-edition/wipeout-phantom-edition"
 sgdb_query = "Wipeout"
 

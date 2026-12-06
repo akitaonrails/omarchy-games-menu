@@ -139,6 +139,7 @@ mod tests {
             }),
             web: None,
             includes: Vec::new(),
+            recomp: false,
         }
     }
 

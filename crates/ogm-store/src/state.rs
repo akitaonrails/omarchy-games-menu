@@ -106,6 +106,7 @@ mod tests {
             sgdb: None,
             web: None,
             includes: Vec::new(),
+            recomp: false,
         }
     }
 

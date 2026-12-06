@@ -18,6 +18,8 @@ pub struct OgmMeta {
     pub update_regex: Option<String>,
     /// X-OGM-Includes: titles a launcher entry fronts, `;`-separated.
     pub includes: Option<Vec<String>>,
+    /// X-OGM-Recomp: built from the original game's own code. Absent means no.
+    pub recomp: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -115,6 +117,7 @@ pub fn parse_desktop(content: &str) -> DesktopEntry {
                 "x-ogm-updateurl" => meta.update_url = Some(value.to_string()),
                 "x-ogm-updateregex" => meta.update_regex = Some(value.to_string()),
                 "x-ogm-includes" => meta.includes = Some(split_list(value)),
+                "x-ogm-recomp" => meta.recomp = Some(value == "true"),
                 _ => {}
             }
             continue;
@@ -146,6 +149,17 @@ mod tests {
             meta.includes.unwrap(),
             vec!["OutRun 2 SP", "SEGA Rally 3", "Daytona USA"]
         );
+    }
+
+    #[test]
+    fn parses_recomp_marker() {
+        let yes = "[Desktop Entry]\nName=X\nX-OGM-Managed=true\nX-OGM-Recomp=true\n";
+        assert_eq!(parse_desktop(yes).ogm.unwrap().recomp, Some(true));
+        // Absent means not a recomp, and is distinct from an explicit false.
+        let absent = "[Desktop Entry]\nName=X\nX-OGM-Managed=true\n";
+        assert_eq!(parse_desktop(absent).ogm.unwrap().recomp, None);
+        let no = "[Desktop Entry]\nName=X\nX-OGM-Managed=true\nX-OGM-Recomp=false\n";
+        assert_eq!(parse_desktop(no).ogm.unwrap().recomp, Some(false));
     }
 
     #[test]

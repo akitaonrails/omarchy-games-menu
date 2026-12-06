@@ -4,10 +4,14 @@ use crate::model::{Category, Game};
 pub struct GameFilter {
     pub categories: Vec<Category>,
     pub query: String,
+    /// Narrow to games built from their original source. Orthogonal to
+    /// `categories`: both apply.
+    pub recomp_only: bool,
 }
 
 impl GameFilter {
     pub fn matches(&self, game: &Game) -> bool {
+        let recomp_ok = !self.recomp_only || game.recomp;
         let category_ok = self.categories.is_empty() || self.categories.contains(&game.category);
         let query = self.query.trim();
         // A launcher is found by what it runs as well as by its own name:
@@ -19,7 +23,7 @@ impl GameFilter {
                 .includes
                 .iter()
                 .any(|t| t.to_lowercase().contains(&needle));
-        category_ok && query_ok
+        recomp_ok && category_ok && query_ok
     }
 }
 
@@ -49,6 +53,7 @@ mod tests {
             sgdb: None,
             web: None,
             includes: Vec::new(),
+            recomp: false,
         }
     }
 
@@ -66,15 +71,52 @@ mod tests {
         hub.includes = vec!["Daytona USA".into(), "SEGA Rally 3".into()];
         let games = vec![hub];
         let hit = GameFilter {
-            categories: vec![],
             query: "daytona".into(),
+            ..Default::default()
         };
         assert_eq!(filter_games(&games, &hit).len(), 1);
         let miss = GameFilter {
-            categories: vec![],
             query: "outrun".into(),
+            ..Default::default()
         };
         assert!(filter_games(&games, &miss).is_empty());
+    }
+
+    #[test]
+    fn recomp_only_reads_the_flag_not_the_category() {
+        // A Proton-shipped recompilation is categorised `wine` but is still a
+        // recomp; a hand-written native port is not, whatever its category.
+        let mut proton_recomp = game("fm4", "Forza Motorsport 4", Category::Wine);
+        proton_recomp.recomp = true;
+        let plain_port = game("soh", "Ship of Harkinian", Category::Port);
+        let mut native_recomp = game("dk64", "DK64", Category::Recomp);
+        native_recomp.recomp = true;
+        let games = vec![proton_recomp, plain_port, native_recomp];
+
+        let f = GameFilter {
+            recomp_only: true,
+            ..Default::default()
+        };
+        let out = filter_games(&games, &f);
+        assert_eq!(out.len(), 2);
+        assert!(out.iter().all(|g| g.recomp));
+        // Category `recomp` alone does not qualify an unflagged entry.
+        assert!(!out.iter().any(|g| g.id == "soh"));
+    }
+
+    #[test]
+    fn recomp_only_combines_with_category_and_query() {
+        let mut a = game("fm4", "Forza Motorsport 4", Category::Wine);
+        a.recomp = true;
+        let mut b = game("pgr1", "Project Gotham Racing", Category::Wine);
+        b.recomp = true;
+        let games = vec![a, b];
+        let f = GameFilter {
+            categories: vec![Category::Wine],
+            query: "forza".into(),
+            recomp_only: true,
+        };
+        assert_eq!(filter_games(&games, &f).len(), 1);
     }
 
     #[test]
@@ -88,7 +130,7 @@ mod tests {
         let g = fixture();
         let f = GameFilter {
             categories: vec![Category::Port, Category::Wine],
-            query: String::new(),
+            ..Default::default()
         };
         let out = filter_games(&g, &f);
         assert_eq!(out.len(), 2);
@@ -99,8 +141,8 @@ mod tests {
     fn filters_by_case_insensitive_substring() {
         let g = fixture();
         let f = GameFilter {
-            categories: vec![],
             query: "SHIP".into(),
+            ..Default::default()
         };
         let out = filter_games(&g, &f);
         assert_eq!(out.len(), 1);
@@ -113,12 +155,14 @@ mod tests {
         let f = GameFilter {
             categories: vec![Category::Recomp],
             query: "donkey".into(),
+            ..Default::default()
         };
         let out = filter_games(&g, &f);
         assert_eq!(out.len(), 1);
         let f2 = GameFilter {
             categories: vec![Category::Port],
             query: "donkey".into(),
+            ..Default::default()
         };
         assert!(filter_games(&g, &f2).is_empty());
     }

@@ -17,6 +17,7 @@ ColumnLayout {
 
   signal queryEdited(string q)
   signal categoryToggled(string c)
+  signal recompToggled()
   signal sortRequested(string key)
   signal zoomPresetRequested(real scale)
   signal addRequested()

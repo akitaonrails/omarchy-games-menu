@@ -56,6 +56,13 @@ pub fn reconcile(
         let category = cat.map(|c| c.category).unwrap_or(Category::Custom);
         let github = cat.and_then(|c| c.github.clone());
         let includes = cat.map(|c| c.includes.clone()).unwrap_or_default();
+        // Managed entries reach here as a synthesized catalog entry, so the
+        // catalog is authoritative; the raw marker only covers a desktop file
+        // with no catalog entry at all.
+        let recomp = match cat {
+            Some(c) => c.recomp,
+            None => entry.ogm.as_ref().and_then(|m| m.recomp).unwrap_or(false),
+        };
         let prior = prev.get(id.as_str());
         let installed_version = installed_versions
             .get(&id)
@@ -91,6 +98,7 @@ pub fn reconcile(
                 prior.and_then(|g| g.web.as_ref()),
             ),
             includes,
+            recomp,
         });
     }
 
@@ -126,6 +134,7 @@ pub fn reconcile(
                 prior.and_then(|g| g.web.as_ref()),
             ),
             includes: Vec::new(),
+            recomp: false,
         });
     }
 
@@ -168,7 +177,51 @@ mod tests {
             version_file: None,
             hidden_default: false,
             includes: Vec::new(),
+            recomp: false,
         }
+    }
+
+    #[test]
+    fn recomp_flag_comes_from_the_catalog_entry() {
+        let mut cat = catalog_entry("fm4", "gaming-fm4");
+        cat.category = Category::Wine;
+        cat.recomp = true;
+        let disc = vec![(
+            desktop("Forza Motorsport 4", "/run/fm4"),
+            "gaming-fm4".into(),
+        )];
+        let games = reconcile(
+            &[cat],
+            &disc,
+            &[],
+            &HashSet::new(),
+            &[],
+            &HashMap::new(),
+            "T0",
+        );
+        assert_eq!(games[0].category, Category::Wine);
+        assert!(games[0].recomp);
+    }
+
+    #[test]
+    fn an_uncatalogued_desktop_file_falls_back_to_its_own_marker() {
+        let mut entry = desktop("Some Recomp", "/run/x");
+        entry.ogm = Some(crate::desktop::OgmMeta {
+            managed: Some(true),
+            recomp: Some(true),
+            ..Default::default()
+        });
+        let games = reconcile(
+            &[],
+            &[(entry, "zz-unknown".into())],
+            &[],
+            &HashSet::new(),
+            &[],
+            &HashMap::new(),
+            "T0",
+        );
+        assert_eq!(games[0].category, Category::Custom);
+        assert!(games[0].recomp);
     }
 
     #[test]

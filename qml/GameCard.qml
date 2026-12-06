@@ -54,10 +54,15 @@ Item {
   }
   readonly property var includedTitles: (game && game.includes) || []
   // "launcher · 5 titles" — the count is the useful part of a hub's chip.
+  // "wine · recomp" — a recompilation filed under another category says so,
+  // since that is exactly the case the category alone hides.
   readonly property string categoryLabel: {
     var c = game && game.category ? String(game.category) : ""
-    if (c !== "launcher" || includedTitles.length === 0) return c
-    return c + " · " + includedTitles.length + " titles"
+    if (c === "launcher" && includedTitles.length > 0)
+      return c + " · " + includedTitles.length + " titles"
+    if (game && game.recomp && c !== "recomp" && c !== "decomp")
+      return c + " · recomp"
+    return c
   }
 
   Accessible.role: Accessible.ListItem

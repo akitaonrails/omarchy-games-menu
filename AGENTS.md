@@ -20,10 +20,13 @@
 
 ## Commands
 
-- `cargo test --workspace` — 166+ tests, no network required.
+- `cargo test --workspace` — 172+ tests, no network required.
 - `cargo clippy --workspace --all-targets --locked -- -D warnings` and
   `cargo fmt --all --check` — both enforced in CI.
-- QML lint: `/usr/lib/qt6/bin/qmllint -I /usr/lib/qt6/qml qml/*.qml` — clean.
+- QML lint: `/usr/lib/qt6/bin/qmllint -I /usr/lib/qt6/qml qml/*.qml` — exits 0.
+  Qt 6.12 added `block-scope-var-declaration`, so it now prints 29 `var`-in-loop
+  warnings plus one `uncreatable-type`; these are pre-existing and do not fail
+  the lint. Compare counts against HEAD before blaming a change for them.
 - Local install: `./install.sh` (symlinks into `~/.local/bin`).
 - Preview QML against a fixture: see the header comment in `qml/shell.qml`.
 
@@ -66,6 +69,13 @@
   `X-OGM-Includes`, which search matches so "Daytona" finds the hub). The
   Launchers section renders between Games and Emulators. Tagging a game
   `emulator` is the mistake that put Ratchet & Clank and GT6 in with Dolphin.
+- `recomp` is a flag, not a category: it marks a game built from its original
+  source (recompilation or decompilation) and is a *superset* of
+  `category == "recomp"` — a Proton-shipped recomp is `wine` and still flagged.
+  Read `Game::recomp`, never infer from the category. It arrives as
+  `X-OGM-Recomp=true` on a desktop file or `recomp = true` in a catalog entry;
+  the catalog wins, and the raw desktop marker is only consulted for a desktop
+  file with no catalog entry at all. Omitted from `state.json` when false.
 - External tools integrate via `~/.config/ogm/catalog.d/*.toml` fragments
   (same `[[game]]` schema as `catalog.toml`) + `ogm scan`. distrobox-gaming's
   `ogm_catalog` role is the reference consumer.

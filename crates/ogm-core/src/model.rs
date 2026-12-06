@@ -158,6 +158,16 @@ pub struct Game {
     /// matches these, so "Daytona" finds the arcade hub that runs it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub includes: Vec<String>,
+    /// Built from the original game's own code — a recompilation or a
+    /// decompilation. Deliberately not the same as `category == Recomp`:
+    /// a recomp shipped behind Proton is categorised `wine` but still flagged
+    /// here, so the filter reads the flag and never infers from the category.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub recomp: bool,
+}
+
+fn is_false(b: &bool) -> bool {
+    !*b
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -252,12 +262,14 @@ mod tests {
                 has_update: false,
             }),
             includes: Vec::new(),
+            recomp: false,
         };
         let v: serde_json::Value = serde_json::to_value(&game).unwrap();
         assert_eq!(v["category"], "port");
         // Absent, not an empty array: QML reads this as a missing key and
         // every pre-launcher entry keeps the exact shape it had before.
         assert!(v.get("includes").is_none());
+        assert!(v.get("recomp").is_none(), "false is omitted, not written");
         assert_eq!(v["custom"], false);
         assert_eq!(v["play_count"], 0);
         assert_eq!(v["last_played"], serde_json::Value::Null);

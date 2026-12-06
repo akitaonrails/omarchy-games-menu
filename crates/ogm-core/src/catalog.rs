@@ -27,6 +27,9 @@ pub struct CatalogEntry {
     /// Titles a `launcher` entry fronts.
     #[serde(default)]
     pub includes: Vec<String>,
+    /// Built from the original game's own code (recompilation/decompilation).
+    #[serde(default)]
+    pub recomp: bool,
 }
 
 /// Merge catalog sources in priority order: earlier sources win position,
@@ -76,6 +79,7 @@ mod tests {
             version_file: None,
             hidden_default: false,
             includes: Vec::new(),
+            recomp: false,
         }
     }
 
@@ -94,6 +98,7 @@ mod tests {
             version_file: None,
             hidden_default: false,
             includes: Vec::new(),
+            recomp: false,
         };
         assert!(!e.hidden_default);
     }

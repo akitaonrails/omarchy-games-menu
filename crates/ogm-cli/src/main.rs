@@ -226,6 +226,9 @@ fn synthesize_marker_overlay(
                 .clone()
                 .or_else(|| base.map(|e| e.includes.clone()))
                 .unwrap_or_default(),
+            recomp: meta
+                .recomp
+                .unwrap_or_else(|| base.is_some_and(|e| e.recomp)),
         });
     }
     overlay
@@ -896,6 +899,7 @@ mod tests {
             version_file: None,
             hidden_default: false,
             includes: Vec::new(),
+            recomp: false,
         }]
     }
 
@@ -927,6 +931,21 @@ mod tests {
         let overlay = synthesize_marker_overlay(&[d], &catalog_fixture());
         assert_eq!(overlay[0].category, Category::Launcher);
         assert_eq!(overlay[0].includes, vec!["Daytona USA", "SEGA Rally 3"]);
+    }
+
+    #[test]
+    fn marker_recomp_flag_reaches_the_overlay() {
+        let d = marked(
+            "gaming-fm4",
+            "[Desktop Entry]\nName=FM4\nX-OGM-Managed=true\n\
+             X-OGM-Category=wine\nX-OGM-Recomp=true\n",
+        );
+        let overlay = synthesize_marker_overlay(&[d], &catalog_fixture());
+        assert_eq!(overlay[0].category, Category::Wine);
+        assert!(
+            overlay[0].recomp,
+            "a wine-categorised recomp is still a recomp"
+        );
     }
 
     #[test]

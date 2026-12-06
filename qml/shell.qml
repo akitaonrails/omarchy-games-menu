@@ -54,6 +54,7 @@ ShellRoot {
     sort_key: "name",
     sort_dir: "asc",
     categories: [],
+    recomp_only: false,
     query: ""
   })
   property var prefs: defaultPrefs
@@ -233,6 +234,7 @@ ShellRoot {
           if (parsed.sort_dir === "asc" || parsed.sort_dir === "desc") p.sort_dir = parsed.sort_dir
           if (Array.isArray(parsed.categories))
             p.categories = parsed.categories.filter(function(c) { return allCategories.indexOf(c) !== -1 })
+          if (typeof parsed.recomp_only === "boolean") p.recomp_only = parsed.recomp_only
           if (typeof parsed.query === "string") p.query = parsed.query
         }
       } catch (e) {
@@ -376,6 +378,7 @@ ShellRoot {
     var q = String(prefs.query || "").toLowerCase()
     var filtered = games.filter(function(g) {
       if (!g) return false
+      if (prefs.recomp_only && !g.recomp) return false
       if (cats.length > 0 && cats.indexOf(g.category) === -1) return false
       if (q && !matchesQuery(g, q)) return false
       return true
@@ -584,6 +587,10 @@ ShellRoot {
     updatePrefs({ categories: next === 0 ? [] : [allCategories[next - 1]] })
   }
 
+  function toggleRecompOnly() {
+    updatePrefs({ recomp_only: !prefs.recomp_only })
+  }
+
   function toggleSortDir() {
     updatePrefs({ sort_dir: prefs.sort_dir === "asc" ? "desc" : "asc" })
   }
@@ -741,6 +748,7 @@ ShellRoot {
           spinning: root.refreshing
           onQueryEdited: function(q) { root.updatePrefs({ query: q }) }
           onCategoryToggled: function(c) { root.toggleCategory(c) }
+          onRecompToggled: root.toggleRecompOnly()
           onSortRequested: function(k) { root.requestSort(k) }
           onZoomPresetRequested: function(s) { root.updatePrefs({ cover_scale: s }) }
           onAddRequested: addDialog.open()

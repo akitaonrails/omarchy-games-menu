@@ -118,8 +118,9 @@ ogm appearance                          # current Omarchy appearance as JSON
    `X-OGM-UpdateURL` (page polled for changes; falls back to WebURL),
    `X-OGM-UpdateRegex` (capture group 1 = version string; without a group the
    whole match), `X-OGM-Includes` (`;`-separated titles a `launcher` entry
-   fronts; search matches these too). X-OGM values override catalog.d
-   fragments and the bundled catalog for the same desktop file.
+   fronts; search matches these too), `X-OGM-Recomp` (`true` marks a game
+   built from its original source; absent means no). X-OGM values override
+   catalog.d fragments and the bundled catalog for the same desktop file.
 2. **Its file stem matches `desktop_globs` in config.toml** (legacy fallback,
    keeps working unchanged for unmigrated entries).
 
@@ -137,7 +138,20 @@ category = "port"                 # port|decomp|recomp|fangame|wine|arcade|emula
 github = "owner/repo"             # optional, enables release checks
 sgdb_query = "My Port"            # optional, enables SteamGridDB art/metadata
 includes = ["Game A", "Game B"]   # optional, only for category = "launcher"
+recomp = true                     # optional, built from the original source
 ```
+
+### The `recomp` flag
+
+Separate from `category`, because the two are not the same question.
+`recomp = true` means the game was built from its **own original code** — a
+recompilation or a decompilation — and that stays true however it is shipped:
+a recomp run through Proton is `category = "wine"` and still `recomp = true`.
+It excludes hand-written source ports, emulated games, fan games and retail
+Wine titles. The **Recomps only** switch above the category chips filters on
+the flag, and a card whose category is something else shows `wine · recomp`.
+
+Never infer the flag from `category == "recomp"`: it is a superset.
 
 ### Choosing a category
 
